@@ -23,6 +23,7 @@
 @media (prefers-reduced-motion:reduce){.gstage{cursor:default}}
 .gtip{position:absolute;left:50%;bottom:0;transform:translateX(-50%);z-index:3000;margin:0;font:400 11px/1 "IBM Plex Mono",monospace;letter-spacing:.04em;text-transform:uppercase;color:#000;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s ease;background:rgba(255,255,255,.9);padding:5px 9px}
 .gtip.show{opacity:1}
+body[data-v=list] .globe{display:none}
 .gns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 @media (min-width:641px){
  body[data-v=grid]{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
@@ -91,7 +92,9 @@ items.forEach(function(it,i){
 
 var W=0,H=0,cx=0,cy=0,radius=0,cw=0,ch=0;
 function layout(){
- var r=stage.getBoundingClientRect();W=r.width;H=r.height;
+ var r=stage.getBoundingClientRect();
+ if(!r.width||!r.height)return;
+ W=r.width;H=r.height;
  var mob=innerWidth<=640;
  if(mob){
   radius=Math.max(60,Math.min(W*.37,(H-30)*.38));
@@ -232,7 +235,7 @@ addEventListener('pointermove',function(e){
 },{passive:true});
 addEventListener('resize',function(){layout();if(RMQ.matches)draw(performance.now())},{passive:true});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)kick()});
-new MutationObserver(function(){kick()}).observe(document.body,{attributes:true,attributeFilter:['data-v']});
+new MutationObserver(function(){if(document.body.dataset.v!=='list')layout();kick()}).observe(document.body,{attributes:true,attributeFilter:['data-v']});
 RMQ.addEventListener('change',function(){tilt={x:0,y:0};vel={x:0,y:0};drag=null;if(RMQ.matches){yaw=.35;pitch=-.12}dirty=true;kick()});
 stage.dataset.yaw=yaw.toFixed(4);
 (function track(){stage.dataset.yaw=yaw.toFixed(4);stage.dataset.pitch=pitch.toFixed(4);requestAnimationFrame(track)})();
