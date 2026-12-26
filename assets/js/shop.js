@@ -108,7 +108,7 @@ window.ShopKit = (function () {
   function money(n) { return '$' + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, ''); }
   function state(p) { return p.status === 'available' ? 'available' : (p.mode || C.unreleasedMode || 'coming-soon'); }
   function num(id) { return '0' + id.slice(-1); }
-  function cover(img, id) { return img + 'cover-' + id.slice(-1) + '.webp'; }
+  function cover(img, id) { return img + 'cover-' + id.slice(-1) + '.webp?v=color5'; }
   function alt(p) { return 'Cover of ' + p.title + ', Guide ' + num(p.id) + ', digital edition'; }
   function isId(id) { return !!id && !!get(id); }
 
