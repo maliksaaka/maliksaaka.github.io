@@ -47,6 +47,23 @@ window.ShopKit = (function () {
       ['The cost-control audit', '17'],
       ['The copy-paste usage setup pack', '20'],
       ['Closing, what to set up next', '24']
+    ],
+    'guide-5': [
+      ['Quick Welcome', '02'],
+      ['Voice-to-chat direction', '04'],
+      ['Two-model adversarial QC', '06'],
+      ['Agent-to-agent handoffs in shared rooms', '08'],
+      ['The single-artifact brief', '10'],
+      ['Screenshot-before-ship gatekeeping', '12'],
+      ['Hard compute freezes to protect usage', '14'],
+      ['Deleting outdated styles across every agent', '16'],
+      ['Mechanical anti-tell copy bans', '17'],
+      ['Inbox triage and orderly email', '20'],
+      ['Desktop and local folder cleanup', '22'],
+      ['External hard drive indexing', '23'],
+      ['Google Drive setup and maintenance', '25'],
+      ['The copy-paste setup pack', '27'],
+      ['Closing, what to set up next', '31']
     ]
   };
   // Detail copy per guide. Written from each guide's own welcome text and contents. {n} is the page count from SHOP_CONFIG.
@@ -74,11 +91,17 @@ window.ShopKit = (function () {
       d1: 'Stop hitting usage walls. See where your Claude and Grok Bot allowance actually goes, choose the right tiers with a simple rule for when to upgrade, and route each kind of task to the tool best suited to carry it, with lean threads and routines that have limits built in.',
       d2: '{n} pages with interface mockups of the Claude and Grok Bot usage screens, a routing table, a monthly cost-control audit you can finish in under an hour, and a copy-paste setup pack with routing rules, a weekly usage check routine and trim prompts. Plans and limits change, so treat every number as a snapshot and confirm it on the official pricing pages.',
       shots: [['page-g4-hub-map.webp', 'Guide page showing the hub-and-spoke map of connected apps, Bots and Claude'], ['page-g4-routing-table.webp', 'Guide page showing the routing table for which tool carries each type of task']]
+    },
+    'guide-5': {
+      works: 'Claude and Grok Bot',
+      d1: 'Keep the system you already built sharp. Part I covers eight preparation habits that decide what goes into your agents and what is allowed to come out: talking instead of typing, two-model adversarial QC, agent handoffs in shared rooms, single-artifact briefs, screenshot gates, hard compute freezes, global style deletion and mechanical copy bans.',
+      d2: '{n} pages. Part II has four organization chapters for your inbox, desktop, external drives and Google Drive, so everything stays searchable in seconds. Nothing is moved, renamed or deleted without a dry-run list you approve first. Interface mockups throughout, a copy-paste pack of five ready prompts and checklists, and a plan for your first seven days. It assumes the hub from the earlier guides is already built.',
+      shots: [['page-g5-voice-direction.webp', 'Guide page showing a spoken direction in a Claude chat with a three-sentence restatement'], ['page-g5-inbox-triage.webp', 'Guide page showing a Grok Bot morning inbox triage summary with drafted replies']]
     }
   };
   var LABEL = { 'available': 'Available now', 'coming-soon': 'Coming soon', 'waitlist': 'Waitlist', 'preorder': 'Pre-order' };
   var BTN = { 'available': 'Buy now', 'waitlist': 'Join the waitlist', 'preorder': 'Pre-order' };
-  var GUIDES = ['guide-1', 'guide-2', 'guide-3', 'guide-4'];
+  var GUIDES = ['guide-1', 'guide-2', 'guide-3', 'guide-4', 'guide-5'];
 
   function get(id) { return C.products.filter(function (p) { return p.id === id; })[0]; }
   function priceOf(p) { return p.id === 'bundle' ? C.bundlePrice : p.price; }
@@ -118,7 +141,7 @@ window.ShopKit = (function () {
     } else {
       h += '<figure class="sk-cover"><img src="' + cover(img, id) + '" width="900" height="1165" alt="' + alt(p) + '"></figure>';
     }
-    h += '<div class="sk-body"><p class="sk-kicker">' + (id === 'bundle' ? '<span>4 guides</span>' : '<span class="sk-no">' + num(id) + '</span>') + '<span>' + LABEL[state(p)] + '</span>' + (p.status === 'available' ? '<span>Instant PDF</span>' : '') + '</p>';
+    h += '<div class="sk-body"><p class="sk-kicker">' + (id === 'bundle' ? '<span>' + GUIDES.length + ' guides</span>' : '<span class="sk-no">' + num(id) + '</span>') + '<span>' + LABEL[state(p)] + '</span>' + (p.status === 'available' ? '<span>Instant PDF</span>' : '') + '</p>';
     h += '<h2 class="sk-title">' + p.title + '</h2>';
     var cp = COPY[id];
     if (cp) {
@@ -126,7 +149,7 @@ window.ShopKit = (function () {
       h += '<p class="sk-desc">' + cp.d2.replace('{n}', p.pages) + '</p>';
     } else {
       var total = GUIDES.map(get).reduce(function (a, x) { return a + x.pages; }, 0);
-      h += '<p class="sk-desc">All four guides in one purchase. Bought separately they come to ' + money(sum) + ', so the bundle saves ' + money(sum - C.bundlePrice) + '.</p>';
+      h += '<p class="sk-desc">All ' + ['zero','one','two','three','four','five','six'][GUIDES.length] + ' guides in one purchase. Bought separately they come to ' + money(sum) + ', so the bundle saves ' + money(sum - C.bundlePrice) + '.</p>';
       h += '<p class="sk-desc">Includes ' + GUIDES.map(get).map(function (x) { return x.title; }).join(', ').replace(/, ([^,]*)$/, ' and $1') + ', ' + total + ' pages in total.</p>';
     }
     h += '<div class="sk-buy"><span class="sk-price">' + money(priceOf(p)) + '</span>' + action(p) + '</div>';

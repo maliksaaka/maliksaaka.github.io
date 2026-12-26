@@ -9,14 +9,15 @@ window.SHOP_CONFIG = {
   // A product can override this with its own "mode" value.
   unreleasedMode: 'coming-soon',
 
-  // Full 4-Guide Bundle price in dollars. Change 69 to 59 here to swap it everywhere.
-  bundlePrice: 69,
+  // Full 5-Guide Bundle price in dollars. Change 59 here to swap it everywhere.
+  bundlePrice: 59,
 
   products: [
-    { id: 'guide-1', title: 'Your AI Chief of Staff',            price: 19.99, status: 'available', pages: 38, checkoutUrl: 'https://buy.stripe.com/cNi8wQ2pD27F9gW3fM5J600' },
-    { id: 'guide-2', title: 'The Zero-Slop Content Studio',      price: 24.99, status: 'available', pages: 38, checkoutUrl: 'https://buy.stripe.com/7sY28s8O17rZ9gW2bI5J601', waitlistUrl: '' },
-    { id: 'guide-3', title: 'Ship Without a Dev Team',           price: 29.99, status: 'available', pages: 26, checkoutUrl: 'https://buy.stripe.com/eVq7sM6FTaEbbp4g2y5J602', waitlistUrl: '' },
-    { id: 'guide-4', title: 'The AI Usage and Stack Playbook',   price: 19.99, status: 'available', pages: 25, checkoutUrl: 'https://buy.stripe.com/8x29AU9S5h2zbp48A65J603', waitlistUrl: '' },
-    { id: 'bundle',  title: 'Full 4-Guide Bundle',               price: null,  status: 'available', checkoutUrl: 'https://buy.stripe.com/4gM3cw0hv13BeBg03A5J604', waitlistUrl: '' }
+    { id: 'guide-1', title: 'Your AI Chief of Staff',            price: 19, status: 'available', pages: 38, checkoutUrl: 'https://buy.stripe.com/bJedRa3tH4fNeBgdUq5J605' },
+    { id: 'guide-2', title: 'The Zero-Slop Content Studio',      price: 24, status: 'available', pages: 38, checkoutUrl: 'https://buy.stripe.com/7sY9AU3tHfYvgJo5nU5J606', waitlistUrl: '' },
+    { id: 'guide-3', title: 'Ship Without a Dev Team',           price: 29, status: 'available', pages: 26, checkoutUrl: 'https://buy.stripe.com/4gMaEY1lzh2z1Ou17E5J607', waitlistUrl: '' },
+    { id: 'guide-4', title: 'The AI Usage and Stack Playbook',   price: 19, status: 'available', pages: 25, checkoutUrl: 'https://buy.stripe.com/dRm3cwe8l6nV50GcQm5J608', waitlistUrl: '' },
+    { id: 'guide-5', title: 'The SAAK(AI) Method',               price: 29, status: 'available', pages: 31, checkoutUrl: 'https://buy.stripe.com/5kQ28sfcp4fNal08A65J609', waitlistUrl: '' },
+    { id: 'bundle',  title: 'Full 5-Guide Bundle',               price: null,  status: 'available', checkoutUrl: 'https://buy.stripe.com/eVqfZi3tHaEb1OubMi5J60a', waitlistUrl: '' }
   ]
 };
