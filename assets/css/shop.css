@@ -1,0 +1,72 @@
+/* Shop. Same fonts and nav as the rest of the site. Uses the sk-* markup from shop.js. */
+.shop{--ink:#0b0b0b;--mut:#6e6e73;--hair:rgba(0,0,0,.16);padding:0 var(--pad);color:var(--ink)}
+.shop *{box-sizing:border-box}
+.shop .hd{margin:clamp(12px,1.6vw,22px) 0 0;padding-bottom:10px}
+.shop .t{font:800 clamp(60px,6.6vw,92px)/.8 "Inter Tight","Inter",system-ui,sans-serif;letter-spacing:-.06em;margin:0;padding-right:.06em;text-transform:lowercase}
+.shop a{color:inherit;text-decoration:none}
+.sk-label,.sk-no,.sk-kicker,.sk-facts,.sk-note,.sk-state,.sk-btn,.sk-back,.sk-st,.sk-cap,.sk-bar{font-family:var(--mono)}
+/* grid */
+.sk-intro{font:400 clamp(18px,1.6vw,22px)/1.2 var(--serif);margin:clamp(18px,2.2vw,30px) 0 clamp(22px,3vw,40px)}
+.sk-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,2.4vw,36px) clamp(12px,1.6vw,24px)}
+.sk-tile{display:block;outline:0}
+.sk-cv{display:block;aspect-ratio:8.5/11;background:#0A0A0B;overflow:hidden}
+.sk-cv img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease,opacity .3s}
+.sk-tile:hover .sk-cv img{transform:scale(1.025)}
+.sk-tile:focus-visible .sk-cv{outline:2px solid var(--ink);outline-offset:3px}
+.sk-cap{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:10px;font-size:11px;line-height:1.45;text-transform:uppercase;letter-spacing:.02em}
+.sk-nm{min-width:0;overflow-wrap:anywhere}
+.sk-pr{white-space:nowrap}
+.sk-st{display:block;margin-top:3px;font-size:10px;line-height:1.4;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.sk-tile:hover .sk-nm,.sk-tile:focus-visible .sk-nm{text-decoration:underline;text-underline-offset:3px}
+.sk-bar{display:flex;align-items:baseline;gap:14px;margin-top:clamp(24px,3vw,44px);padding:14px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--hair);font-size:11px;text-transform:uppercase;letter-spacing:.02em}
+.sk-bar .sk-nm{flex:1}
+.sk-bar:hover,.sk-bar:focus-visible{background:rgba(0,0,0,.035)}
+.sk-bar:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sk-go{transition:transform .3s}.sk-bar:hover .sk-go{transform:translateX(4px)}
+/* detail */
+.sk-back{display:inline-block;margin:clamp(18px,2.2vw,30px) 0 clamp(18px,2.4vw,32px);font-size:11px;text-transform:uppercase;letter-spacing:.02em;border-bottom:1px solid transparent}
+.sk-back:hover,.sk-back:focus-visible{border-bottom-color:var(--ink);outline:0}
+.sk-feature{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(24px,4.5vw,80px);border-top:1px solid var(--hair);padding-top:clamp(18px,2vw,28px);align-items:start}
+.sk-cover{margin:0;background:#0A0A0B}
+.sk-cover img{display:block;width:100%;height:auto}
+.sk-covers{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1.2vw,16px)}
+.sk-kicker{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font-size:11px;line-height:1.4;margin:0 0 16px}
+.sk-no{font-size:11px;line-height:1.4;color:var(--mut)}
+.sk-title{font:800 clamp(40px,4.6vw,68px)/.9 "Inter Tight","Inter",system-ui,sans-serif;letter-spacing:-.055em;text-transform:lowercase;margin:0 0 clamp(16px,2vw,28px);padding-right:.05em}
+.sk-desc{font:400 clamp(18px,1.5vw,22px)/1.2 var(--serif);max-width:46ch;margin:0 0 .8em}
+.sk-price{font:800 clamp(26px,2.6vw,34px)/1 "Inter Tight","Inter",system-ui,sans-serif;letter-spacing:-.05em}
+.sk-buy{display:flex;align-items:center;gap:22px;margin-top:clamp(20px,2.4vw,32px)}
+.sk-btn{display:inline-block;border:1px solid var(--ink);border-radius:999px;padding:.55rem 1.2rem;font-size:11px;line-height:1;cursor:pointer;background:none;color:var(--ink);transition:background .25s,color .25s}
+.sk-btn:hover,.sk-btn:focus-visible{background:var(--ink);color:#fff}
+.sk-btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.sk-state{display:inline-block;border:1px dashed rgba(0,0,0,.35);border-radius:999px;padding:.5rem 1.1rem;font-size:11px;line-height:1;color:var(--mut)}
+.sk-note{font-size:11px;line-height:1.5;color:var(--mut);margin-top:12px}
+.sk-note[hidden]{display:none}
+.sk-label{font-size:11px;line-height:1.4;color:var(--mut);margin:0 0 14px}
+.sk-facts{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:clamp(24px,3vw,40px) 0 0;max-width:520px;border-top:1px solid var(--hair);font-size:11px;line-height:1.4}
+.sk-facts div{padding:10px 0;border-bottom:1px solid var(--hair)}
+.sk-facts dt{color:var(--mut)}
+.sk-facts dd{margin:2px 0 0}
+.sk-look,.sk-contents{margin-top:clamp(40px,5vw,80px)}
+.sk-shots{display:grid;grid-template-columns:repeat(2,minmax(0,300px));gap:clamp(12px,2vw,28px)}
+.sk-shots figure{margin:0;border:1px solid var(--hair);background:#fff}
+.sk-shots img{display:block;width:100%;height:auto}
+.sk-contents ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--hair);max-width:720px}
+.sk-contents li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:9px 0;border-bottom:1px solid var(--hair);font:400 clamp(18px,1.5vw,22px)/1.15 var(--serif)}
+.sk-contents .sk-pg{font:400 11px/1.4 var(--mono);color:var(--mut);white-space:nowrap}
+.shop .ft{display:flex;justify-content:space-between;align-items:baseline;gap:24px;margin-top:clamp(24px,3vw,44px);padding:12px 0 18px;border-top:1px solid var(--hair);font:400 11px/1.5 var(--mono)}
+.shop .ft p{margin:0}.shop .ft .l{font:400 clamp(16px,1.3vw,19px)/1.15 var(--serif)}
+@media (max-width:900px){
+ .sk-feature{grid-template-columns:1fr}
+ .sk-cover{max-width:340px}
+ .sk-covers{max-width:480px}
+}
+@media (max-width:520px){
+ .shop .t{font-size:clamp(64px,22vw,96px)}
+ .sk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
+ .sk-cap{flex-direction:column;gap:2px;font-size:10px;margin-top:8px}
+ .sk-shots{grid-template-columns:1fr 1fr}
+ .shop .ft{flex-wrap:wrap}
+ .sk-bar{font-size:10px;gap:10px}
+}
+@media (prefers-reduced-motion:reduce){.sk-cv img,.sk-go,.sk-btn{transition:none}.sk-tile:hover .sk-cv img{transform:none}.sk-bar:hover .sk-go{transform:none}}
