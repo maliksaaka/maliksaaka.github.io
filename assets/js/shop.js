@@ -158,7 +158,7 @@ window.ShopKit = (function () {
     h += '</div></article>';
     if (cp) {
       h += '<div class="sk-look"><p class="sk-label">Inside the guide</p><div class="sk-shots">';
-      cp.shots.forEach(function (x) { h += '<figure><img src="' + img + x[0] + '" width="800" height="1035" alt="' + x[1] + '" loading="lazy"></figure>'; });
+      cp.shots.forEach(function (x) { h += '<figure><button type="button" class="sk-zoom" data-sk-lg="' + img + x[0].replace(/\.webp$/, '-lg.webp') + '" aria-haspopup="dialog" aria-label="Enlarge: ' + x[1] + '"><img src="' + img + x[0] + '" width="800" height="1035" alt="' + x[1] + '" loading="lazy"></button></figure>'; });
       h += '</div></div>';
       h += '<div class="sk-contents"><p class="sk-label">What is inside</p><ol>' + CONTENTS[id].map(function (c) { return '<li><span>' + c[0] + '</span><span class="sk-pg">p. ' + c[1] + '</span></li>'; }).join('') + '</ol></div>';
     }
@@ -181,6 +181,244 @@ window.ShopKit = (function () {
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-buy]');
     if (b) buy(b.getAttribute('data-buy'), b);
+  });
+
+  // Lightbox for the "Inside the guide" images. The DOM is built on first open and styled by each site (sk-lb-*).
+  // Thumbnails stay at 800px; the viewer shows the thumbnail at once, then swaps in the -lg file when it has loaded.
+  var ZOOM = 2.5, ZMAX = 5, TAP_MS = 320;
+  var lb = null, items = [], cur = 0, sc = 1, tx = 0, ty = 0, fw = 0, fh = 0, sw = 0, sh = 0, token = 0;
+  var ptrs = [], gest = null, pinch = null, lastTap = null, tapOut = false, saved = null, animT = 0, raf = 0;
+
+  function lbBuild() {
+    var r = document.createElement('div');
+    r.className = 'sk-lb'; r.hidden = true;
+    r.setAttribute('role', 'dialog'); r.setAttribute('aria-modal', 'true'); r.setAttribute('aria-label', 'Guide page viewer');
+    r.innerHTML = '<div class="sk-lb-bar"><span class="sk-lb-count" aria-live="polite"></span><span class="sk-lb-tools">' +
+      '<button type="button" class="sk-lb-b" data-lb="zoom" aria-pressed="false">Zoom</button>' +
+      '<button type="button" class="sk-lb-b" data-lb="close">Close</button></span></div>' +
+      '<div class="sk-lb-stage"><img class="sk-lb-img" alt="" draggable="false"></div>' +
+      '<div class="sk-lb-bar sk-lb-nav"><button type="button" class="sk-lb-b" data-lb="prev"><span aria-hidden="true">&larr;&#xFE0E;</span> Prev</button>' +
+      '<button type="button" class="sk-lb-b" data-lb="next">Next <span aria-hidden="true">&rarr;&#xFE0E;</span></button></div>';
+    document.body.appendChild(r);
+    lb = { root: r, stage: r.querySelector('.sk-lb-stage'), img: r.querySelector('.sk-lb-img'), count: r.querySelector('.sk-lb-count'), zoom: r.querySelector('[data-lb=zoom]') };
+    r.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-lb]'), a = b && b.getAttribute('data-lb');
+      if (a === 'close' || e.target === r) lbClose();
+      else if (a === 'prev') lbShow(cur - 1);
+      else if (a === 'next') lbShow(cur + 1);
+      else if (a === 'zoom') lbToggle(0, 0);
+    });
+    // Keep touches inside the viewer from reaching page-level swipe handlers (SUSA swipes between pages).
+    ['touchstart', 'touchmove', 'touchend'].forEach(function (t) { r.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
+    lb.stage.addEventListener('pointerdown', onDown);
+    lb.stage.addEventListener('pointermove', onMove);
+    lb.stage.addEventListener('pointerup', onUp);
+    lb.stage.addEventListener('pointercancel', onCancel);
+    // A tap on the empty backdrop closes on the click that follows it, so the click cannot reach the page underneath.
+    lb.stage.addEventListener('click', function () { if (tapOut) { tapOut = false; lbClose(); } });
+    lb.stage.addEventListener('wheel', onWheel, { passive: false });
+    lb.stage.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    window.addEventListener('resize', function () {
+      if (!lb.root.hidden && !raf) raf = requestAnimationFrame(function () { raf = 0; lbLayout(); });
+    }, { passive: true });
+    window.addEventListener('popstate', function () { if (!lb.root.hidden) lbClose(); });
+    window.addEventListener('hashchange', function () { if (!lb.root.hidden) lbClose(); });
+  }
+
+  function lbLock() {
+    var b = document.body, y = window.pageYOffset, x = window.pageXOffset;
+    var bar = window.innerWidth - document.documentElement.clientWidth;
+    saved = { y: y, x: x, style: b.getAttribute('style') };
+    if (bar > 0) b.style.paddingRight = (parseFloat(getComputedStyle(b).paddingRight) || 0) + bar + 'px';
+    b.style.position = 'fixed'; b.style.top = -y + 'px'; b.style.left = -x + 'px'; b.style.right = '0'; b.style.overflow = 'hidden';
+  }
+  function lbUnlock() {
+    var b = document.body;
+    if (!saved) return;
+    if (saved.style === null) b.removeAttribute('style'); else b.setAttribute('style', saved.style);
+    window.scrollTo({ left: saved.x, top: saved.y, behavior: 'instant' });
+    saved = null;
+  }
+
+  function lbOpen(btn) {
+    var group = btn.closest('.sk-shots') || btn.parentNode;
+    items = [].slice.call(group.querySelectorAll('.sk-zoom')).map(function (b) {
+      var im = b.querySelector('img');
+      return { btn: b, thumb: im.currentSrc || im.src, lg: b.getAttribute('data-sk-lg'), alt: im.alt, ar: (im.getAttribute('width') || 800) / (im.getAttribute('height') || 1035) };
+    });
+    if (!lb) lbBuild();
+    lbLock();
+    lb.root.hidden = false;
+    document.addEventListener('keydown', onKey, true);
+    lbShow(items.map(function (i) { return i.btn; }).indexOf(btn));
+    lb.root.offsetWidth;
+    lb.root.classList.add('is-open');
+    lb.root.querySelector('[data-lb=close]').focus({ preventScroll: true });
+  }
+
+  function lbClose() {
+    var btn = items[cur] && items[cur].btn;
+    token++;
+    lb.root.classList.remove('is-open', 'is-zoomed', 'is-drag');
+    lb.root.hidden = true;
+    ptrs = []; gest = pinch = lastTap = null; tapOut = false;
+    document.removeEventListener('keydown', onKey, true);
+    lbUnlock();
+    if (btn && btn.isConnected) btn.focus({ preventScroll: true });
+  }
+
+  function lbShow(i) {
+    var it, n = items.length, mine = ++token, L;
+    cur = (i % n + n) % n; it = items[cur];
+    sc = 1; tx = ty = 0;
+    lb.img.classList.remove('sk-lb-anim');
+    lb.img.alt = it.alt;
+    lb.img.src = it.thumb;
+    lb.count.textContent = (cur + 1) + ' / ' + n;
+    lbLayout();
+    L = new Image();
+    L.onload = function () {
+      if (mine !== token) return;
+      lb.img.src = it.lg;
+      if (n > 1) new Image().src = items[(cur + 1) % n].lg;
+    };
+    L.src = it.lg;
+  }
+
+  function lbLayout() {
+    var it = items[cur], pad = 12;
+    sw = lb.stage.clientWidth; sh = lb.stage.clientHeight;
+    fw = Math.max(1, Math.min(sw - 2 * pad, (sh - 2 * pad) * it.ar)); fh = fw / it.ar;
+    lb.img.style.width = fw + 'px'; lb.img.style.height = fh + 'px';
+    lbApply();
+  }
+
+  function lbApply() {
+    var mx = Math.max(0, (fw * sc - sw) / 2), my = Math.max(0, (fh * sc - sh) / 2);
+    tx = Math.min(mx, Math.max(-mx, tx)); ty = Math.min(my, Math.max(-my, ty));
+    lb.img.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0) scale(' + sc + ')';
+    var z = sc > 1.01;
+    lb.root.classList.toggle('is-zoomed', z);
+    lb.zoom.setAttribute('aria-pressed', z ? 'true' : 'false');
+  }
+
+  // Zoom to ns keeping the stage point (px, py), measured from the stage centre, fixed on screen.
+  function lbZoomAt(ns, px, py) {
+    ns = Math.min(ZMAX, Math.max(1, ns));
+    var k = ns / sc;
+    tx = px - (px - tx) * k; ty = py - (py - ty) * k; sc = ns;
+    if (sc <= 1) tx = ty = 0;
+    lbApply();
+  }
+  function lbToggle(px, py) {
+    lb.img.classList.add('sk-lb-anim');
+    clearTimeout(animT);
+    animT = setTimeout(function () { lb.img.classList.remove('sk-lb-anim'); }, 260);
+    lbZoomAt(sc > 1.01 ? 1 : ZOOM, px, py);
+  }
+  function rel(e) {
+    var r = lb.stage.getBoundingClientRect();
+    return [e.clientX - r.left - sw / 2, e.clientY - r.top - sh / 2];
+  }
+
+  function pidx(id) { for (var i = 0; i < ptrs.length; i++) if (ptrs[i].id === id) return i; return -1; }
+  function onDown(e) {
+    if (e.pointerType === 'mouse' && e.button) return;
+    var p = { id: e.pointerId, x: e.clientX, y: e.clientY, type: e.pointerType };
+    try { lb.stage.setPointerCapture(e.pointerId); } catch (_) {}
+    ptrs.push(p);
+    tapOut = false;
+    if (ptrs.length === 1) {
+      gest = { x: e.clientX, y: e.clientY, t: e.timeStamp, tx: tx, ty: ty, moved: false, multi: false };
+    } else if (ptrs.length === 2) {
+      var a = ptrs[0], b = ptrs[1], mid = rel({ clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 });
+      gest.multi = true;
+      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: sc, tx: tx, ty: ty, mx: mid[0], my: mid[1] };
+    }
+  }
+  function onMove(e) {
+    var i = pidx(e.pointerId);
+    if (i < 0) return;
+    ptrs[i].x = e.clientX; ptrs[i].y = e.clientY;
+    if (ptrs.length >= 2 && pinch) {
+      var a = ptrs[0], b = ptrs[1], mid = rel({ clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 });
+      var ns = Math.min(ZMAX, Math.max(1, pinch.s * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d));
+      sc = ns;
+      tx = mid[0] - (pinch.mx - pinch.tx) * ns / pinch.s; ty = mid[1] - (pinch.my - pinch.ty) * ns / pinch.s;
+      if (sc <= 1) tx = ty = 0;
+      lbApply();
+      return;
+    }
+    if (!gest || (gest.multi && ptrs.length > 1)) return;
+    var dx = e.clientX - gest.x, dy = e.clientY - gest.y;
+    if (!gest.moved && Math.hypot(dx, dy) > 6) { gest.moved = true; if (sc > 1.01) lb.root.classList.add('is-drag'); }
+    if (gest.moved && sc > 1.01) { tx = gest.tx + dx; ty = gest.ty + dy; lbApply(); }
+  }
+  function onUp(e) {
+    var i = pidx(e.pointerId), g = gest;
+    if (i < 0) return;
+    var p = ptrs.splice(i, 1)[0];
+    lb.root.classList.remove('is-drag');
+    if (!g) return;
+    if (g.multi) {
+      pinch = null;
+      if (ptrs.length === 1) gest = { x: ptrs[0].x, y: ptrs[0].y, t: e.timeStamp, tx: tx, ty: ty, moved: true, multi: true };
+      else if (!ptrs.length) { gest = null; if (sc <= 1.01) { sc = 1; tx = ty = 0; lbApply(); } }
+      return;
+    }
+    if (ptrs.length) return;
+    gest = null;
+    var dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if (!g.moved) {
+      var r = lb.img.getBoundingClientRect();
+      var on = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!on) { tapOut = true; return; }
+      var c = rel(e);
+      if (p.type === 'touch') {
+        if (lastTap && e.timeStamp - lastTap.t < TAP_MS && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40) { lastTap = null; lbToggle(c[0], c[1]); }
+        else lastTap = { t: e.timeStamp, x: e.clientX, y: e.clientY };
+      } else lbToggle(c[0], c[1]);
+    } else if (sc <= 1.01 && Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
+      lbShow(cur + (dx < 0 ? 1 : -1));
+    }
+  }
+  function onCancel(e) {
+    var i = pidx(e.pointerId);
+    if (i >= 0) ptrs.splice(i, 1);
+    if (!ptrs.length) { gest = pinch = null; lb.root.classList.remove('is-drag'); }
+  }
+  function onWheel(e) {
+    e.preventDefault();
+    if (e.ctrlKey) { var c = rel(e); lbZoomAt(sc * Math.exp(-e.deltaY * 0.01), c[0], c[1]); }
+    else if (sc > 1.01) { tx -= e.deltaX; ty -= e.deltaY; lbApply(); }
+  }
+
+  function onKey(e) {
+    e.stopPropagation();
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var k = e.key, z = sc > 1.01, step = 80;
+    if (k === 'Escape') lbClose();
+    else if (k === 'Tab') {
+      var f = [].slice.call(lb.root.querySelectorAll('button:not([disabled])')), a = document.activeElement;
+      if (!lb.root.contains(a)) f[0].focus();
+      else if (e.shiftKey && a === f[0]) f[f.length - 1].focus();
+      else if (!e.shiftKey && a === f[f.length - 1]) f[0].focus();
+      else return;
+    }
+    else if (k === 'ArrowLeft' || k === 'ArrowRight') {
+      if (e.shiftKey && z) { tx += k === 'ArrowLeft' ? step : -step; lbApply(); }
+      else lbShow(cur + (k === 'ArrowLeft' ? -1 : 1));
+    }
+    else if (z && (k === 'ArrowUp' || k === 'ArrowDown' || k === 'PageUp' || k === 'PageDown')) {
+      ty += (k === 'ArrowUp' || k === 'PageUp' ? 1 : -1) * (k.charAt(0) === 'P' ? sh * 0.8 : step); lbApply();
+    }
+    else return;
+    e.preventDefault();
+  }
+
+  document.addEventListener('click', function (e) {
+    var z = e.target.closest && e.target.closest('.sk-zoom');
+    if (z && z.getAttribute('data-sk-lg')) lbOpen(z);
   });
 
   // Hash-routed mount for static pages: /shop/ is the grid, /shop/#guide-1 is a detail view.
